@@ -1,0 +1,14 @@
+{
+  "name": "@voiceover-testing/sample-web-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Static demo app with accessible and deliberately inaccessible controls for VoiceOver testing.",
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "check": "vo-gherkin check features"
+  },
+  "devDependencies": {
+    "@voiceover-testing/gherkin-runner": "workspace:*"
+  }
+}

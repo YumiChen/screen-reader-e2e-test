@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in – VoiceOver Demo</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/signin.html" aria-current="page">Sign in</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Sign in</h1>
+
+    <!-- Accessible form -->
+    <form id="signin" novalidate aria-labelledby="form-title">
+      <h2 id="form-title" class="visually-hidden">Sign-in form</h2>
+      <div id="form-errors" role="alert"></div>
+
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+      <p id="email-error" class="error" hidden></p>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error">
+      <p id="password-error" class="error" hidden></p>
+
+      <button type="submit">Sign in</button>
+      <button type="button" id="help-button" aria-haspopup="dialog">Need help?</button>
+    </form>
+
+    <!-- Live region for dynamic content -->
+    <section aria-labelledby="status-title">
+      <h2 id="status-title">Status</h2>
+      <p id="status" aria-live="polite">Not signed in</p>
+      <button type="button" id="refresh-status">Refresh status</button>
+    </section>
+
+    <!-- Deliberately inaccessible controls (for negative tests) -->
+    <section class="broken" aria-labelledby="broken-title">
+      <h2 id="broken-title">Inaccessible examples</h2>
+      <div class="fake-button" id="fake-submit" onclick="document.getElementById('status').textContent='Fake button clicked'">Continue</div>
+      <input id="unlabelled" type="text" placeholder="Search">
+      <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'/%3E" width="24" height="24">
+    </section>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title" aria-describedby="help-desc">
+    <h2 id="help-title">Sign-in help</h2>
+    <p id="help-desc">Use the email address you registered with. Passwords are case-sensitive.</p>
+    <button type="button" id="close-help">Close</button>
+  </dialog>
+
+  <footer><p>Demo footer</p></footer>
+
+  <script>
+    const form = document.getElementById("signin");
+    const showError = (id, msg) => {
+      const el = document.getElementById(id + "-error");
+      const input = document.getElementById(id);
+      el.textContent = msg;
+      el.hidden = !msg;
+      if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+    };
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = form.email.value.trim();
+      const password = form.password.value;
+      showError("email", email ? (/^\S+@\S+\.\S+$/.test(email) ? "" : "Enter a valid email address") : "Email address is required");
+      showError("password", password ? "" : "Password is required");
+      const errors = [...form.querySelectorAll(".error:not([hidden])")].map((p) => p.textContent);
+      document.getElementById("form-errors").textContent = errors.length ? `There are ${errors.length} errors: ${errors.join(". ")}` : "";
+      if (errors.length) {
+        document.querySelector("[aria-invalid=true]").focus();
+      } else {
+        document.getElementById("status").textContent = `Signed in as ${email}`;
+      }
+    });
+    const dialog = document.getElementById("help-dialog");
+    document.getElementById("help-button").addEventListener("click", () => dialog.showModal());
+    document.getElementById("close-help").addEventListener("click", () => { dialog.close(); document.getElementById("help-button").focus(); });
+    document.getElementById("refresh-status").addEventListener("click", () => {
+      document.getElementById("status").textContent = "Status refreshed at " + new Date().toLocaleTimeString();
+    });
+  </script>
+</body>
+</html>

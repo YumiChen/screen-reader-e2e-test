@@ -1,0 +1,32 @@
+# Direct execution on a self-hosted macOS runner that is provisioned as a VoiceOver worker.
+# Requirements (see docs/cloud-deployment.md § Self-hosted runner):
+#   - runner service runs as a LaunchAgent in a logged-in, unlocked GUI session (not a LaunchDaemon)
+#   - VoiceOver AppleScript control enabled; Accessibility + Automation granted to the runner's process
+#   - labels: self-hosted, macOS, voiceover
+# Ordinary GitHub-hosted macOS runners are NOT assumed to meet these requirements.
+name: VoiceOver accessibility (self-hosted Mac)
+on: pull_request
+permissions: { contents: read }
+concurrency: { group: voiceover-self-hosted, cancel-in-progress: false }
+jobs:
+  voiceover:
+    runs-on: [self-hosted, macOS, voiceover]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: corepack enable && pnpm install --frozen-lockfile && pnpm build
+      - name: Preflight (fails fast with remediation if the Mac isn't provisioned)
+        run: node packages/macos-automation/dist/cli/preflight.js
+      - name: Start app under test
+        run: |
+          node apps/sample-web-app/serve.mjs &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+      - name: Run scenarios with the local driver
+        run: |
+          node packages/gherkin-runner/dist/cli.js run apps/sample-web-app/features \
+            --driver local --config apps/sample-web-app/vo.config.json --out reports
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: voiceover-report, path: reports/ }

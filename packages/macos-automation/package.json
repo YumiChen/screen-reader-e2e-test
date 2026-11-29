@@ -1,0 +1,24 @@
+{
+  "name": "@voiceover-testing/macos-automation",
+  "version": "0.1.0",
+  "description": "Controlled AppleScript automation of macOS VoiceOver and Safari, plus environment preflight.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "bin": { "vo-preflight": "./dist/cli/preflight.js" },
+  "files": ["dist", "README.md"],
+  "os": ["darwin", "linux", "win32"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --exclude 'tests/macos/**'",
+    "test:macos": "vitest run tests/macos"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

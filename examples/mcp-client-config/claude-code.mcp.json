@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "voiceover": {
+      "type": "http",
+      "url": "${VOICEOVER_MCP_URL}",
+      "headers": { "Authorization": "Bearer ${VOICEOVER_MCP_TOKEN}" }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+body { margin: 0; line-height: 1.5; }
+header, footer { padding: 12px 24px; background: #f5f5f7; }
+@media (prefers-color-scheme: dark) { header, footer { background: #2c2c2e; } }
+nav ul { list-style: none; display: flex; gap: 16px; padding: 0; margin: 0; }
+main { max-width: 640px; margin: 24px auto; padding: 0 24px; }
+label { display: block; font-weight: 600; margin-top: 16px; }
+input { font: inherit; padding: 8px; width: 100%; box-sizing: border-box; }
+button, .fake-button { font: inherit; padding: 8px 16px; margin-top: 16px; cursor: pointer; border-radius: 6px; border: 1px solid #888; background: #0071e3; color: #fff; display: inline-block; }
+.error { color: #c4282f; margin: 4px 0 0; }
+.broken { border: 2px dashed #c4282f; padding: 12px; margin-top: 32px; }
+dialog { border-radius: 12px; max-width: 420px; }
+dialog::backdrop { background: rgb(0 0 0 / .4); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

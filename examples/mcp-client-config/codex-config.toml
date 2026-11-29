@@ -1,0 +1,5 @@
+# ~/.codex/config.toml
+[mcp_servers.voiceover]
+url = "https://voiceover.example.com/mcp"
+bearer_token_env_var = "VOICEOVER_MCP_TOKEN"
+# For OAuth-protected deployments, omit bearer_token_env_var and run: codex mcp login voiceover

@@ -1,0 +1,11 @@
+{
+  "baseUrl": "http://127.0.0.1:4173",
+  "pages": {
+    "home": "/",
+    "sign-in": "/signin.html"
+  },
+  "maxSteps": 60,
+  "caseSensitive": false,
+  "moveToWebContent": true,
+  "suiteName": "sample-app-accessibility"
+}

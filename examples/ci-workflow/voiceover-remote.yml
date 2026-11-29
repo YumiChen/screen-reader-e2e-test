@@ -1,0 +1,36 @@
+# Accessibility regression tests on a remote VoiceOver worker over MCP.
+# The job runs on an ordinary Linux runner; VoiceOver runs on the Mac worker.
+#
+# Secrets/vars:
+#   VOICEOVER_MCP_URL   (variable) e.g. https://voiceover.example.com/mcp
+#   VOICEOVER_MCP_TOKEN (secret)   per-client token for CI
+# The site under test must be reachable FROM the Mac worker (preview deployment URL, or a tunnel).
+name: VoiceOver accessibility (remote)
+on: pull_request
+permissions: { contents: read }
+concurrency:
+  group: voiceover-worker      # one desktop: queue runs instead of failing with DESKTOP_BUSY
+  cancel-in-progress: false
+jobs:
+  voiceover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Run Gherkin scenarios against real VoiceOver
+        env:
+          VOICEOVER_MCP_URL: ${{ vars.VOICEOVER_MCP_URL }}
+          VOICEOVER_MCP_TOKEN: ${{ secrets.VOICEOVER_MCP_TOKEN }}
+          # URL of this PR's preview deployment, reachable from the Mac worker
+          PREVIEW_URL: ${{ vars.PREVIEW_BASE_URL }}
+        run: |
+          npx --yes @voiceover-testing/gherkin-runner@0.1 run features/a11y \
+            --driver mcp --config vo.config.json \
+            --base-url "$PREVIEW_URL" \
+            --out reports
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: voiceover-report, path: reports/ }

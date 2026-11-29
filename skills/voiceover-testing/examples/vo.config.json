@@ -1,0 +1,6 @@
+{
+  "baseUrl": "https://staging.example.com",
+  "pages": { "sign-in": "/signin", "home": "/" },
+  "maxSteps": 60,
+  "moveToWebContent": true
+}

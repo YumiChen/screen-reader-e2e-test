@@ -1,0 +1,37 @@
+{
+  "name": "@voiceover-testing/mcp-server",
+  "version": "0.1.0",
+  "description": "Remote MCP server (Streamable HTTP) that drives real macOS VoiceOver and Safari.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "voiceover-mcp-server": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    ".env.example"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js",
+    "test": "vitest run --exclude 'tests/macos/**'",
+    "test:macos": "vitest run tests/macos --passWithNoTests"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@voiceover-testing/macos-automation": "workspace:*",
+    "express": "^5.3.0",
+    "jose": "^6.2.18",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
+    "@voiceover-testing/gherkin-runner": "workspace:*"
+  }
+}
