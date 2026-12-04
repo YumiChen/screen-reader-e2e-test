@@ -20,7 +20,7 @@ Feature: Dialog and dynamic content
     Then the announcement should contain "Status refreshed"
 
   Scenario: Empty submit announces validation errors
-    When I navigate to the "Sign in, button" button
+    When I navigate to the "Sign in" button
     And I activate the current item
     And I wait 800 ms
     Then the announcement should match /required/

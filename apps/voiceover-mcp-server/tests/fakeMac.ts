@@ -76,7 +76,7 @@ export function createFakeMac(items: string[] = ["Sign in – Demo, HTML content
         throw new AutomationError(ErrorCode.VOICEOVER_APPLESCRIPT_DISABLED, "disabled", { remediation: "enable it" });
       }
       if (s === 'return application "Safari" is running') return String(state.safariRunning);
-      if (s.includes("return u & tab & t")) {
+      if (s.includes("return u & (character id 9) & t")) {
         if (!state.safariRunning) return "__VO_SAFARI_NOT_RUNNING__";
         return `${state.url}\t${state.title}`;
       }
@@ -106,7 +106,26 @@ export function createFakeMac(items: string[] = ["Sign in – Demo, HTML content
         speak();
         return "";
       }
-      if (s.includes("perform command")) { speak(); return ""; }
+      if (s.includes("perform command")) {
+        const cmd = /perform command "([^"]+)"/.exec(s)?.[1] ?? "";
+        const matchRe = cmd.includes("heading")
+          ? /heading/i
+          : cmd.includes("text field")
+            ? /edit text|field/i
+            : cmd.includes("button")
+              ? /button/i
+              : cmd.includes("link")
+                ? /link/i
+                : cmd.includes("landmark")
+                  ? /landmark|navigation|main/i
+                  : null;
+        if (matchRe) {
+          const next = state.items.findIndex((t, i) => i > state.cursor && matchRe.test(t));
+          if (next >= 0) state.cursor = next;
+        }
+        speak();
+        return "";
+      }
       if (s.includes("enabled of caption window")) return "false, false, 1.0";
       if (s.trim().endsWith("quit\nend transaction\nend tell")) { state.voRunning = false; return ""; }
       throw new Error(`fake mac: unhandled script\n${s}`);

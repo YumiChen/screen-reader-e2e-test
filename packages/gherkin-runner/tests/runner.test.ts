@@ -83,6 +83,7 @@ describe("runSuite", () => {
     expect(r.summary).toMatchObject({ total: 4, passed: 2, failed: 2, optionalFailures: 1 });
     expect(r.environment).toMatchObject({ screenReader: "VoiceOver", browser: "Safari", voiceOverVersion: "10" });
     expect(d.calls).toContain("open:http://localhost:4173/signin.html");
+    expect(d.calls).toContain("find_text:textField");
     expect(d.calls.at(-1)).toBe("close");
   });
 

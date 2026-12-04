@@ -117,7 +117,8 @@ export const STEP_DEFINITIONS: StepDef[] = [
     pattern: new RegExp(`^I navigate to the (?:${Q}|(.+?)) (${TYPE_ALT})$`, "i"),
     run: async (w, m) => {
       const text = unq(m[1] ?? m[2] ?? "");
-      const r = await w.driver.findByText(text, { maxSteps: w.config.maxSteps });
+      const type = TYPE_WORDS[m[3]!.toLowerCase()];
+      const r = await w.driver.findByText(text, { maxSteps: w.config.maxSteps, ...(type ? { type } : {}) });
       w.last = r;
       if (r.error) return { status: "error", announcement: r, message: `${r.error.code}: ${r.error.message}` };
       if (!r.found) return { status: "failed", announcement: r, message: `VoiceOver did not announce "${text}" within ${r.steps} moves. Visited: ${r.visited.slice(-5).join(" | ")}` };

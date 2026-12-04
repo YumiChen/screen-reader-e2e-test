@@ -32,14 +32,15 @@ export class FakeDriver implements VoiceOverDriver {
     if (i >= 0) this.cursor = i;
     return { ...this.ann(`find_${direction}_${type}`), found: i >= 0, steps: 1, visited: [] };
   }
-  async findByText(text: string, opts: { maxSteps: number }): Promise<FindResult> {
+  async findByText(text: string, opts: { maxSteps: number; type?: FindType }): Promise<FindResult> {
     const visited: string[] = [];
+    const action = opts.type ? `find_text:${opts.type}` : "find_text";
     for (let s = 1; s <= opts.maxSteps && this.cursor < this.items.length - 1; s++) {
       this.cursor++;
       visited.push(this.items[this.cursor]!);
-      if (this.items[this.cursor]!.toLowerCase().includes(text.toLowerCase())) return { ...this.ann("find_text"), found: true, steps: s, visited };
+      if (this.items[this.cursor]!.toLowerCase().includes(text.toLowerCase())) return { ...this.ann(action), found: true, steps: s, visited };
     }
-    return { ...this.ann("find_text"), found: false, steps: visited.length, visited };
+    return { ...this.ann(action), found: false, steps: visited.length, visited };
   }
   async environment(): Promise<DriverEnvironment> {
     return { os: "macOS", osVersion: "15.7.4", screenReader: "VoiceOver", voiceOverVersion: "10", browser: "Safari", browserVersion: "18.6", voiceOverSettings: { captionWindowEnabled: false }, driver: "mcp" };

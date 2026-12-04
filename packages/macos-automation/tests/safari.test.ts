@@ -24,7 +24,7 @@ describe("SafariController", () => {
     const clock = new FakeClock();
     const t0 = clock.now();
     runner.on(/set URL of front document to/, "");
-    runner.on(/return u & tab & t/, () => (clock.now() - t0 < 300 ? "about:blank\t" : "http://localhost:4173/signin\tSign in – Demo"));
+    runner.on(/return u & \(character id 9\) & t/, () => (clock.now() - t0 < 300 ? "about:blank\t" : "http://localhost:4173/signin\tSign in – Demo"));
     const safari = new SafariController({ runner, clock });
     const r = await safari.openUrl('http://localhost:4173/signin');
     expect(r).toMatchObject({ url: "http://localhost:4173/signin", title: "Sign in – Demo", loadDetection: "url-and-title-stable" });
@@ -33,16 +33,16 @@ describe("SafariController", () => {
 
   it("reports timeout honestly when the title never appears", async () => {
     const runner = new ScriptedRunner();
-    runner.on(/set URL/, "").on(/return u & tab & t/, "http://x.test/\t");
+    runner.on(/set URL/, "").on(/return u & \(character id 9\) & t/, "http://x.test/\t");
     const r = await new SafariController({ runner, clock: new FakeClock() }).openUrl("http://x.test/", { loadTimeoutMs: 2000 });
     expect(r.loadDetection).toBe("timeout");
   });
 
   it("maps sentinels to structured errors", async () => {
     const runner = new ScriptedRunner();
-    runner.on(/return u & tab & t/, "__VO_SAFARI_NOT_RUNNING__");
+    runner.on(/return u & \(character id 9\) & t/, "__VO_SAFARI_NOT_RUNNING__");
     await expect(new SafariController({ runner }).getState()).rejects.toMatchObject({ code: ErrorCode.SAFARI_NOT_RUNNING });
-    const r2 = new ScriptedRunner().on(/return u & tab & t/, "__VO_SAFARI_NO_WINDOW__");
+    const r2 = new ScriptedRunner().on(/return u & \(character id 9\) & t/, "__VO_SAFARI_NO_WINDOW__");
     await expect(new SafariController({ runner: r2 }).getState()).rejects.toMatchObject({ code: ErrorCode.NO_SAFARI_WINDOW });
   });
 

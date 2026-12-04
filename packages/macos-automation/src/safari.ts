@@ -84,6 +84,10 @@ export class SafariController {
         applescript`tell application "Safari"
 activate
 if (count of documents) is 0 then make new document
+if (URL of front document) is ${str(url.href)} then
+set URL of current tab of front window to "about:blank"
+delay 0.1
+end if
 set URL of front document to ${str(url.href)}
 end tell`,
         opts.signal,
@@ -129,7 +133,7 @@ set u to URL of front document
 set t to name of front document
 if u is missing value then set u to ""
 if t is missing value then set t to ""
-return u & tab & t
+return u & (character id 9) & t
 end tell`,
       signal,
     );

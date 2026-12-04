@@ -192,7 +192,9 @@ export async function runPreflight(opts: PreflightOptions): Promise<PreflightRep
 
   const pref = await read("defaults", ["read", "com.apple.VoiceOver4/default", "SCREnableAppleScript"]);
   const dbFile = await exists(VOICEOVER_APPLESCRIPT_DB_FILE);
-  const asEnabled = pref === "1" && dbFile;
+  // On macOS 15+ (Sequoia), VoiceOver Utility creates the SIP-protected dbFile
+  // without writing SCREnableAppleScript to com.apple.VoiceOver4/default.
+  const asEnabled = dbFile && pref !== "0";
   add({
     id: "voiceover-applescript",
     title: "VoiceOver AppleScript control",

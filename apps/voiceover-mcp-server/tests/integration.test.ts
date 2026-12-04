@@ -136,8 +136,8 @@ describe("MCP tools end-to-end (mocked macOS)", () => {
     const heading = await call(alice.client, "voiceover_move_first", { sessionId });
     expect(heading.success).toBe(true);
     const h = await call(alice.client, "voiceover_find_element", { sessionId, by: "type", type: "heading" });
-    expect(h).toMatchObject({ success: true, method: "keystroke", announcement: "Sign in, heading level 1" });
-    expect(h.limitations!.join(" ")).toMatch(/System Events/);
+    expect(h).toMatchObject({ success: true, method: "commander", announcement: "Sign in, heading level 1" });
+    expect(h.limitations!.join(" ")).toMatch(/Commander/);
 
     const read = await call(alice.client, "voiceover_read_current_element", { sessionId });
     expect(read.data!.textUnderCursor).toBe("Sign in, heading level 1");

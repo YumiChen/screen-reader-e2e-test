@@ -21,6 +21,13 @@ export interface MoveToWebContentResult {
  * Needs validation on each macOS/Safari version: the marker wording comes from
  * VoiceOver's English role descriptions.
  */
+const IN_PREFIX = /^\s*in\b/i;
+
+/** True when VoiceOver is focused ON the web area container (ready to interact into it), not already inside it. */
+function isOnWebArea(announcement: string | null): boolean {
+  return VoiceOverController.isWebArea(announcement) && !IN_PREFIX.test(announcement ?? "");
+}
+
 export async function moveToWebContent(
   vo: VoiceOverController,
   safari: SafariController,
@@ -30,8 +37,24 @@ export async function moveToWebContent(
   const visited: string[] = [];
 
   const current = await vo.currentAnnouncement(opts.signal ? { signal: opts.signal } : {});
-  if (VoiceOverController.isWebArea(current.text)) {
+  if (isOnWebArea(current.text)) {
     return { found: true, steps: 0, visited: [current.text ?? ""], interact: await vo.interact(opts) };
+  }
+
+  // Unwind any active interaction (e.g. a prior scenario left the VO cursor
+  // inside the web area or a nested dialog) so we either land back on the web
+  // area container or reach the top level of Safari's window.
+  const unwindOpts: CaptureOptions = { ...opts, settleTimeoutMs: Math.min(opts.settleTimeoutMs ?? 2_000, 800) };
+  for (let depth = 0; depth < 6; depth++) {
+    const out = await vo.stopInteracting(unwindOpts);
+    if (out.announcement.text === null) {
+      throw new AutomationError(ErrorCode.ANNOUNCEMENT_NOT_CAPTURED, "Could not read VoiceOver output while locating web content");
+    }
+    visited.push(out.announcement.text);
+    if (isOnWebArea(out.announcement.text)) {
+      return { found: true, steps: visited.length, visited, interact: await vo.interact(opts) };
+    }
+    if (!out.announcement.changed) break;
   }
 
   const first = await vo.moveTo("first item", opts);
@@ -39,8 +62,8 @@ export async function moveToWebContent(
     throw new AutomationError(ErrorCode.ANNOUNCEMENT_NOT_CAPTURED, "Could not read VoiceOver output while locating web content");
   }
   visited.push(first.announcement.text);
-  if (VoiceOverController.isWebArea(first.announcement.text)) {
-    return { found: true, steps: 1, visited, interact: await vo.interact(opts) };
+  if (isOnWebArea(first.announcement.text)) {
+    return { found: true, steps: visited.length, visited, interact: await vo.interact(opts) };
   }
 
   const max = Math.min(opts.maxSteps ?? 20, 60);
@@ -50,7 +73,7 @@ export async function moveToWebContent(
       throw new AutomationError(ErrorCode.ANNOUNCEMENT_NOT_CAPTURED, "Could not read VoiceOver output while locating web content");
     }
     visited.push(r.announcement.text);
-    if (VoiceOverController.isWebArea(r.announcement.text)) {
+    if (isOnWebArea(r.announcement.text)) {
       return { found: true, steps: visited.length, visited, interact: await vo.interact(opts) };
     }
     if (!r.announcement.changed) break;

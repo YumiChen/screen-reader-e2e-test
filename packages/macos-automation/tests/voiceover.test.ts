@@ -1,7 +1,9 @@
 // MOCKED: VoiceOver is simulated with scripted `last phrase` values.
 import { describe, expect, it } from "vitest";
 import { ErrorCode } from "../src/errors.js";
+import { SafariController } from "../src/safari.js";
 import { VoiceOverController } from "../src/voiceover.js";
+import { moveToWebContent } from "../src/workflows.js";
 import { FakeClock, FakeExec, ScriptedRunner, ok, voiceOverSim } from "./helpers.js";
 
 function setup(phrases: string[] = [], initial = "Safari") {
@@ -67,19 +69,19 @@ describe("VoiceOverController", () => {
     expect(r.announcement.text).toBe("Submit, button");
   });
 
-  it("sends heading navigation as a whitelisted VO keystroke", async () => {
+  it("sends heading navigation as a VoiceOver Commander command", async () => {
     const { vo, runner } = setup(["Sign in, heading level 1"]);
-    runner.on(/System Events/, "");
     const r = await vo.find("heading", "next");
-    expect(r.method).toBe("keystroke");
-    expect(runner.scripts).toContain('tell application "System Events" to key code 4 using {control down, option down, command down}');
+    expect(r.method).toBe("commander");
+    expect(runner.scripts.some((s) => s.includes('tell commander to perform command "find next heading"'))).toBe(true);
   });
 
-  it("sends previous-link with shift", async () => {
-    const { vo, runner } = setup(["Home, link"]);
-    runner.on(/System Events/, "");
+  it("sends previous-link and next text field via Commander", async () => {
+    const { vo, runner } = setup(["Home, link", "Email address, edit text"]);
     await vo.find("link", "previous");
-    expect(runner.scripts.some((s) => s.includes("key code 37 using {control down, option down, command down, shift down}"))).toBe(true);
+    await vo.find("textField", "next");
+    expect(runner.scripts.some((s) => s.includes('tell commander to perform command "find previous link"'))).toBe(true);
+    expect(runner.scripts.some((s) => s.includes('tell commander to perform command "find next text field"'))).toBe(true);
   });
 
   it("uses commander for landmarks and buttons", async () => {
@@ -151,5 +153,29 @@ describe("VoiceOverController", () => {
   it("identifies the web area from VoiceOver's own wording", () => {
     expect(VoiceOverController.isWebArea("Sign in – Demo, HTML content")).toBe(true);
     expect(VoiceOverController.isWebArea("Toolbar")).toBe(false);
+  });
+
+  it("moveToWebContent unwinds active interaction when already inside a dialog/web area", async () => {
+    const exec = new FakeExec();
+    const runner = new ScriptedRunner();
+    const clock = new FakeClock();
+    runner.on(/return u & \(character id 9\) & t/, "http://127.0.0.1:4173/signin.html\tSign in");
+    runner.on(/tell application "Safari" to activate/, "");
+    let phrase = "Sign-in help web dialog with 3 items Close button";
+    const unwind = ["Out of Sign-in help web dialog", "Out of Sign in – VoiceOver Demo web content"];
+    runner.on(/content of last phrase/, () => phrase);
+    runner.on(/move out of item/, () => {
+      phrase = unwind.shift() ?? phrase;
+      return "";
+    });
+    runner.on(/move into item/, () => {
+      phrase = "In Sign in – VoiceOver Demo web content banner";
+      return "";
+    });
+    const vo = new VoiceOverController({ runner, exec, clock });
+    const safari = new SafariController({ runner, clock });
+    const r = await moveToWebContent(vo, safari);
+    expect(r.found).toBe(true);
+    expect(r.interact?.announcement.text).toBe("In Sign in – VoiceOver Demo web content banner");
   });
 });

@@ -23,7 +23,7 @@ Feature: Sign-in accessibility
     And the announcement should contain "secure"
 
   Scenario: Submit control is a button
-    When I navigate to the "Sign in, button" button
+    When I navigate to the "Sign in" button
     Then the announcement should contain "button"
 
   Scenario: Help control announces that it opens a dialog

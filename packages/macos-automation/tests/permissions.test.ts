@@ -64,4 +64,11 @@ describe("runPreflight", () => {
     expect(r.ok).toBe(false);
     expect(r.checks[0]!.id).toBe("platform");
   });
+
+  it("passes AppleScript check when the SIP db marker exists even if SCREnableAppleScript is unset (macOS 15+)", async () => {
+    const runner = new ScriptedRunner().on(/System Events/, "").on(/is running/, "false");
+    const r = await runPreflight({ exec: macExec(), runner, fileExists: async () => true });
+    expect(r.ok).toBe(true);
+    expect(r.checks.find((x) => x.id === "voiceover-applescript")!.status).toBe("pass");
+  });
 });

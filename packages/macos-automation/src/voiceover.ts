@@ -13,39 +13,45 @@ export type Place = (typeof PLACES)[number];
 export type ExecutionMethod = "applescript" | "commander" | "keystroke";
 
 /**
- * Element-type navigation. VoiceOver's AppleScript dictionary has no
- * "next heading" command, so headings, links, form controls, lists, tables and
- * graphics use the standard VO keyboard commands sent via System Events
- * (requires Accessibility permission). Buttons, text fields and landmarks use
- * named commander commands.
+ * Element-type navigation via VoiceOver's AppleScript Commander.
+ * Command names are verified against macOS ScreenReader.framework's
+ * SCRStringsToCommandsMap.scrconfig (English).
  */
 export const FIND_TARGETS = ["heading", "link", "formControl", "list", "table", "graphic", "button", "textField", "landmark"] as const;
 export type FindTarget = (typeof FIND_TARGETS)[number];
 
-/** macOS ANSI virtual key codes. */
-const KEY = { h: 4, g: 5, x: 7, t: 17, l: 37, j: 38 } as const;
-
-type KeystrokeSpec = { method: "keystroke"; keyCode: number; representation: string };
 type CommanderSpec = { method: "commander"; next: string; previous: string };
 
-const FIND_SPECS: Record<FindTarget, KeystrokeSpec | CommanderSpec> = {
-  heading: { method: "keystroke", keyCode: KEY.h, representation: "VO-Command-H" },
-  link: { method: "keystroke", keyCode: KEY.l, representation: "VO-Command-L" },
-  formControl: { method: "keystroke", keyCode: KEY.j, representation: "VO-Command-J" },
-  list: { method: "keystroke", keyCode: KEY.x, representation: "VO-Command-X" },
-  table: { method: "keystroke", keyCode: KEY.t, representation: "VO-Command-T" },
-  graphic: { method: "keystroke", keyCode: KEY.g, representation: "VO-Command-G" },
+const FIND_SPECS: Record<FindTarget, CommanderSpec> = {
+  heading: { method: "commander", next: "find next heading", previous: "find previous heading" },
+  link: { method: "commander", next: "find next link", previous: "find previous link" },
+  formControl: { method: "commander", next: "find next control", previous: "find previous control" },
+  list: { method: "commander", next: "find next list", previous: "find previous list" },
+  table: { method: "commander", next: "find next table", previous: "find previous table" },
+  graphic: { method: "commander", next: "find next image", previous: "find previous image" },
   button: { method: "commander", next: "find next button", previous: "find previous button" },
-  textField: { method: "commander", next: "find next field", previous: "find previous field" },
+  textField: { method: "commander", next: "find next text field", previous: "find previous text field" },
   landmark: { method: "commander", next: "find next landmark", previous: "find previous landmark" },
 };
 
 /** Commander commands this package may send. Nothing outside this list is accepted. */
 export const ALLOWED_COMMANDER_COMMANDS = [
+  "find next heading",
+  "find previous heading",
+  "find next link",
+  "find previous link",
+  "find next control",
+  "find previous control",
+  "find next list",
+  "find previous list",
+  "find next table",
+  "find previous table",
+  "find next image",
+  "find previous image",
   "find next button",
   "find previous button",
-  "find next field",
-  "find previous field",
+  "find next text field",
+  "find previous text field",
   "find next landmark",
   "find previous landmark",
   "read contents of voiceover cursor",
@@ -246,13 +252,8 @@ export class VoiceOverController {
     const spec = FIND_SPECS[target];
     if (!spec) throw new AutomationError(ErrorCode.INVALID_INPUT, `Unknown find target: ${String(target)}`);
     const action = `find_${direction}_${target}`;
-    if (spec.method === "commander") {
-      const c = str(direction === "next" ? spec.next : spec.previous);
-      return this.action(action, "commander", applescript`tell commander to perform command ${c}`, opts);
-    }
-    const mods = direction === "next" ? applescript`{control down, option down, command down}` : applescript`{control down, option down, command down, shift down}`;
-    const script = applescript`tell application "System Events" to key code ${num(spec.keyCode)} using ${mods}`;
-    return this.action(action, "keystroke", script, opts, /* targetApp */ "System Events");
+    const c = str(direction === "next" ? spec.next : spec.previous);
+    return this.action(action, "commander", applescript`tell commander to perform command ${c}`, opts);
   }
 
   /**
